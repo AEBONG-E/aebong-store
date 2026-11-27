@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ko"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/layout-admin}">
+<head>
+    <meta charset="UTF-8">
+    <title>상품 수정</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- individual CSS -->
+    <th:block layout:fragment="css">
+        <style>
+            .form-label {
+                font-weight: 500;
+            }
+
+            .form-title {
+                margin-bottom: 2rem;
+                font-size: 1.75rem;
+                font-weight: bold;
+                color: #222;
+            }
+
+            .image-thumbnail {
+                width: 120px;
+                height: 120px;
+                object-fit: cover;
+                border-radius: 8px;
+                border: 1px solid #ddd;
+            }
+        </style>
+    </th:block>
+    <!-- individual CSS -->
+</head>
+
+<div layout:fragment="content" th:attr="data-product-id=${productId}" id="productModifyView">
+    <div class="container-fluid px-5 py-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="form-title mb-0">상품 수정</h2>
+            <div>
+                <a th:href="@{/products/info/{productId}(productId=${productId})}" class="btn btn-outline-secondary">상세</a>
+                <a th:href="@{/products/list}" class="btn btn-outline-secondary">목록</a>
+            </div>
+        </div>
+
+        <div class="alert alert-danger d-none" id="errorBox"></div>
+
+        <form name="formObj" id="form" class="d-none">
+            <input type="hidden" id="productId" name="productId">
+            <input type="hidden" id="productDetailId" name="productDetailId">
+            <input type="hidden" id="price.priceId" name="price.priceId">
+
+            <!-- 기본 정보 -->
+            <div class="card shadow-sm mb-5">
+                <div class="card-header bg-dark text-white fw-semibold">
+                    기본 정보
+                </div>
+                <div class="card-body bg-white">
+
+                    <div class="mb-3">
+                        <label for="productCode" class="form-label">상품 코드</label>
+                        <input type="text" class="form-control" id="productCode" name="productCode">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="productType" class="form-label">상품 유형</label>
+                        <select class="form-select" id="productType" name="productType">
+                            <option value="STANDARD">기본</option>
+                            <option value="MAIN_OPTION">메인옵션</option>
+                            <option value="UNIT_OPTION">단위옵션</option>
+                            <option value="SET">세트</option>
+                        </select>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="productName" class="form-label">상품명</label>
+                            <input type="text" class="form-control" id="productName" name="productName">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="productEnglishName" class="form-label">상품 영문명</label>
+                            <input type="text" class="form-control" id="productEnglishName" name="productEnglishName">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="productShortName" class="form-label">상품 약칭</label>
+                        <input type="text" class="form-control" id="productShortName" name="productShortName">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="basicDescription" class="form-label">상품 기본설명</label>
+                        <textarea class="form-control" id="basicDescription" name="basicDescription" rows="2"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="detailDescription" class="form-label">상품 상세설명</label>
+                        <textarea class="form-control" id="detailDescription" name="detailDescription" rows="4"></textarea>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="manufacturerCountry" class="form-label">제조국</label>
+                            <input type="text" class="form-control" id="manufacturerCountry" name="manufacturerCountry">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="releaseDatetime" class="form-label">출시 일시</label>
+                            <input type="datetime-local" class="form-control" id="releaseDatetime" name="releaseDatetime">
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- 가격 정보 -->
+            <div class="card shadow-sm mb-5">
+                <div class="card-header bg-secondary text-white fw-semibold">
+                    가격 정보
+                </div>
+                <div class="card-body bg-white">
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="price.applyStartDate" class="form-label">가격 적용 시작일자</label>
+                            <input type="date" class="form-control" id="price.applyStartDate" name="price.applyStartDate">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="price.applyEndDate" class="form-label">가격 적용 종료일자</label>
+                            <input type="date" class="form-control" id="price.applyEndDate" name="price.applyEndDate">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="price.salesAmount" class="form-label">판매가</label>
+                            <input type="number" class="form-control" id="price.salesAmount" name="price.salesAmount">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="price.purchaseAmount" class="form-label">매입가</label>
+                            <input type="number" class="form-control" id="price.purchaseAmount" name="price.purchaseAmount">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="price.discountType" class="form-label">할인 유형</label>
+                            <select class="form-select" id="price.discountType" name="price.discountType">
+                                <option value="NONE">없음</option>
+                                <option value="COUPON">쿠폰 할인</option>
+                                <option value="MEMBERSHIP">멤버쉽 할인</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="price.discountAmount" class="form-label">할인 금액</label>
+                            <input type="number" class="form-control" id="price.discountAmount" name="price.discountAmount">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="price.discount" class="form-label">할인율(%)</label>
+                            <input type="number" class="form-control" id="price.discount" name="price.discount">
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- 이미지 정보 (수정 화면에서는 기존 이미지를 그대로 유지한다) -->
+            <div class="card shadow-sm mb-5">
+                <div class="card-header bg-dark text-white fw-semibold">
+                    이미지 정보
+                </div>
+                <div class="card-body bg-white">
+                    <small class="text-muted d-block mb-3">이미지는 이 화면에서 변경하지 않고 기존 이미지를 유지합니다.</small>
+                    <div class="row g-3" id="imageGallery">
+                        <div class="col-12 text-center text-muted py-4">등록된 이미지가 없습니다.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-end">
+                <button id="btnForm" type="submit" class="btn btn-dark px-4">저장</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<th:block layout:fragment="script">
+    <script th:src="@{/js/products/product-modify.js}"></script>
+</th:block>
+
+</html>
