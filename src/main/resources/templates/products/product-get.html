@@ -56,12 +56,15 @@
             <h2 class="form-title mb-0">상품 정보</h2>
             <div>
                 <a th:href="@{/products/modify/{productId}(productId=${productId})}" class="btn btn-secondary">수정</a>
+                <button type="button" class="btn btn-danger" id="btnDelete" disabled>삭제</button>
                 <a th:href="@{/products/list}" class="btn btn-outline-secondary">목록</a>
             </div>
         </div>
 
         <div class="alert alert-danger d-none" id="errorBox"></div>
 
+        <!-- 조회에 성공했을 때만 보여 준다 (삭제된 상품은 안내 문구만 보인다) -->
+        <div id="productDetail" class="d-none">
         <div class="card shadow-sm mb-4">
             <div class="card-header bg-dark text-white fw-semibold">기본 정보</div>
             <div class="card-body bg-white">
@@ -148,6 +151,7 @@
                     <div class="col-12 text-center text-muted py-4">등록된 이미지가 없습니다.</div>
                 </div>
             </div>
+        </div>
         </div>
     </div>
 </div>
