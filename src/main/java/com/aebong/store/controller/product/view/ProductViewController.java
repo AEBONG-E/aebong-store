@@ -32,6 +32,12 @@ public class ProductViewController {
         return "products/product-get";
     }
 
+    @GetMapping("/modify/{productId}")
+    public String getModifyForm(@PathVariable Long productId, Model model) {
+        model.addAttribute("productId", productId);
+        return "products/product-modify";
+    }
+
     @GetMapping("/list")
     public String getProducts(Model model) {
         return "products/product-list";
