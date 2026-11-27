@@ -46,6 +46,7 @@ import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.springframework.restdocs.mockmvc.MockMvcRestDocumentation.document;
+import static org.springframework.restdocs.mockmvc.RestDocumentationRequestBuilders.delete;
 import static org.springframework.restdocs.mockmvc.RestDocumentationRequestBuilders.get;
 import static org.springframework.restdocs.mockmvc.RestDocumentationRequestBuilders.patch;
 import static org.springframework.restdocs.mockmvc.RestDocumentationRequestBuilders.post;
@@ -674,6 +675,67 @@ class ProductControllerTest {
         assertThat(captor.getValue().getProductName()).isEqualTo(modifyRequest.getProductName());
         assertThat(captor.getValue().getPrice().getPriceId()).isEqualTo(modifyRequest.getPrice().getPriceId());
         assertThat(captor.getValue().getImageList()).hasSize(modifyRequest.getImageList().size());
+    }
+
+    @Test
+    void 상품삭제_실패_상품없음() throws Exception {
+
+        // given
+        Long productId = 0L;
+
+        doThrow(new ProductApplicationException(CustomErrorType.NOT_FOUND_PRODUCT, CustomErrorType.NOT_FOUND_PRODUCT.getMessageKr()))
+                .when(productService).deleteProduct(productId);
+
+        // when & then
+        mockMvc.perform(delete("/api/v1/products/{productId}", productId))
+                .andDo(print())
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("NOT_FOUND_PRODUCT"))
+                .andExpect(jsonPath("$.message").value("상품을 찾을 수 없습니다."))
+                .andExpect(jsonPath("$.data").doesNotExist())
+                .andDo(document("product-delete-fail",
+                        preprocessRequest(prettyPrint()),
+                        preprocessResponse(prettyPrint()),
+                        pathParameters(
+                                parameterWithName("productId").description("삭제할 상품순번")
+                        ),
+                        responseFields(
+                                fieldWithPath("code").type(JsonFieldType.STRING).description("응답코드"),
+                                fieldWithPath("message").type(JsonFieldType.STRING).description("에러 메시지"),
+                                subsectionWithPath("data").type(JsonFieldType.OBJECT).description("error 발생시 null").optional()
+                        ),
+                        responseBody()
+                ));
+    }
+
+    @Test
+    void 상품삭제_성공() throws Exception {
+
+        // given
+        Long productId = 0L;
+
+        doNothing().when(productService).deleteProduct(productId);
+
+        // when & then
+        mockMvc.perform(delete("/api/v1/products/{productId}", productId))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value("SUCCESS"))
+                .andDo(document("product-delete",
+                        preprocessRequest(prettyPrint()),
+                        preprocessResponse(prettyPrint()),
+                        pathParameters(
+                                parameterWithName("productId").description("삭제할 상품순번")
+                        ),
+                        responseFields(
+                                fieldWithPath("code").type(JsonFieldType.STRING).description("응답코드"),
+                                fieldWithPath("message").type(JsonFieldType.STRING).description("응답메시지").optional(),
+                                fieldWithPath("data").type(JsonFieldType.STRING).description("응답데이터").optional()
+                        ),
+                        responseBody()
+                ));
+
+        verify(productService).deleteProduct(productId);
     }
 
     private ProductRegisterRequest createProductRegisterInfo() {

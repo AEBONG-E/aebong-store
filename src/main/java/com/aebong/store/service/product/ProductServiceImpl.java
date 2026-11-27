@@ -115,6 +115,22 @@ public class ProductServiceImpl implements ProductService {
 
     }
 
+    @Transactional
+    @Override
+    public void deleteProduct(Long productId) {
+
+        // check bad request
+        if (Objects.isNull(productId)) {
+            throw new ProductApplicationException(CustomErrorType.BAD_REQUEST, "productId must not be null");
+        }
+
+        // 삭제된 상품은 findByProductId 에서 제외되므로 재삭제 요청도 NOT_FOUND_PRODUCT 로 응답한다
+        ProductEntity product = findByProductId(productId);
+        product.delete();
+        productRepository.save(product);
+
+    }
+
     private ProductEntity findByProductId(Long productId) {
         return productRepository.findByProductId(productId).orElseThrow(
                 () -> new ProductApplicationException(CustomErrorType.NOT_FOUND_PRODUCT, CustomErrorType.NOT_FOUND_PRODUCT.getMessage()));

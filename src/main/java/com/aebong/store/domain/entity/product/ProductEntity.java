@@ -89,4 +89,8 @@ public class ProductEntity extends AuditingEntity {
         this.productType = modifyInfo.getProductType();
     }
 
+    public void delete() {
+        setDelete();
+    }
+
 }

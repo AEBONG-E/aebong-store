@@ -32,7 +32,8 @@ public class ProductCustomRepositoryImpl implements ProductCustomRepository {
                 .select(productEntity)
                 .from(productEntity)
                 .join(productEntity.productDetail, productDetailEntity).fetchJoin()
-                .where(productEntity.id.eq(productId));
+                .where(productEntity.id.eq(productId),
+                       productEntity.isDeleted.eq(Boolean.FALSE));
 
         return Optional.ofNullable(query.fetchOne());
     }
@@ -81,6 +82,7 @@ public class ProductCustomRepositoryImpl implements ProductCustomRepository {
                 .join(productDetailEntity).on(productDetailEntity.product.eq(productEntity))
                 .join(priceEntity).on(priceEntity.product.eq(productEntity))
                 .join(imageEntity).on(imageEntity.product.eq(productEntity))
+                .where(productEntity.isDeleted.eq(Boolean.FALSE))
                 .orderBy(productDetailEntity.releaseDatetime.desc())
                 .fetch();
 

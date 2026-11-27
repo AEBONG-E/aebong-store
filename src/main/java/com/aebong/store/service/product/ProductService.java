@@ -34,4 +34,10 @@ public interface ProductService {
      */
     void modifyProduct(Long productId, ProductModifyRequest modifyRequest);
 
+    /**
+     * 상품 삭제 (소프트 삭제: delete_yn = 'Y')
+     * @param productId 삭제할 상품순번
+     */
+    void deleteProduct(Long productId);
+
 }

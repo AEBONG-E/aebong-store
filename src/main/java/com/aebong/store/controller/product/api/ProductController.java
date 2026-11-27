@@ -49,6 +49,7 @@ public class ProductController {
 
     @DeleteMapping("/{productId}")
     public ResponseEntity<ApiResponse<Void>> deleteProduct(@PathVariable Long productId) {
+        productService.deleteProduct(productId);
         return new ResponseEntity<>(ApiResponse.success(), HttpStatus.OK);
     }
 
