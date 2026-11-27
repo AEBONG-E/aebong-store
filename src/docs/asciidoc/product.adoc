@@ -89,4 +89,20 @@ include::{snippets}/product-modify/http-response.adoc[]
 include::{snippets}/product-modify/response-fields.adoc[]
 include::{snippets}/product-modify/response-body.adoc[]
 
+=== 상품삭제_실패_상품없음
+없는 상품이나 이미 삭제된 상품의 삭제 요청은 `NOT_FOUND_PRODUCT` 로 응답한다.
 
+include::{snippets}/product-delete-fail/http-request.adoc[]
+include::{snippets}/product-delete-fail/path-parameters.adoc[]
+include::{snippets}/product-delete-fail/http-response.adoc[]
+include::{snippets}/product-delete-fail/response-fields.adoc[]
+include::{snippets}/product-delete-fail/response-body.adoc[]
+
+=== 상품삭제_성공
+행을 지우지 않고 삭제여부(`delete_yn`)만 `Y` 로 바꾼다. 삭제된 상품은 상세조회, 목록조회, 수정 대상에서 제외되며 상세조회와 수정은 `NOT_FOUND_PRODUCT` 로 응답한다.
+
+include::{snippets}/product-delete/http-request.adoc[]
+include::{snippets}/product-delete/path-parameters.adoc[]
+include::{snippets}/product-delete/http-response.adoc[]
+include::{snippets}/product-delete/response-fields.adoc[]
+include::{snippets}/product-delete/response-body.adoc[]
