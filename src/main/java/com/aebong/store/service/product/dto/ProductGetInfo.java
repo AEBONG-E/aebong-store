@@ -29,6 +29,7 @@ public class ProductGetInfo {
     private LocalDateTime releaseDatetime;
     private List<ProductPriceResponse> priceList = new ArrayList<>();
     private List<ProductImageResponse> imageList = new ArrayList<>();
+    private Boolean isDeleted;
 
     @Builder
     public ProductGetInfo(Long productId,
@@ -43,7 +44,8 @@ public class ProductGetInfo {
                           String manufacturerCountry,
                           LocalDateTime releaseDatetime,
                           List<ProductPriceResponse> priceList,
-                          List<ProductImageResponse> imageList) {
+                          List<ProductImageResponse> imageList,
+                          Boolean isDeleted) {
         this.productId = productId;
         this.productDetailId = productDetailId;
         this.productCode = productCode;
@@ -57,6 +59,7 @@ public class ProductGetInfo {
         this.releaseDatetime = releaseDatetime;
         this.priceList= priceList;
         this.imageList = imageList;
+        this.isDeleted = isDeleted;
     }
 
     public static ProductGetInfo to(ProductEntity product) {
@@ -76,6 +79,7 @@ public class ProductGetInfo {
                 .releaseDatetime(product.getProductDetail().getReleaseDatetime())
                 .priceList(toPriceList(product))
                 .imageList(toImageList(product))
+                .isDeleted(product.getIsDeleted())
                 .build();
     }
 

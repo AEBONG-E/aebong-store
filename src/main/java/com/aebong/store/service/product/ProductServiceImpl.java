@@ -71,7 +71,11 @@ public class ProductServiceImpl implements ProductService {
             throw new ProductApplicationException(CustomErrorType.BAD_REQUEST, "productId must not be null");
         }
 
-        return ProductGetInfo.to(findByProductId(productId));
+        // 관리자 조회는 삭제 상품도 반환하고 isDeleted 로 구분한다 (#62). 수정/삭제는 findByProductId 로 계속 거절한다
+        ProductEntity product = productRepository.findByProductIdIncludingDeleted(productId).orElseThrow(
+                () -> new ProductApplicationException(CustomErrorType.NOT_FOUND_PRODUCT, CustomErrorType.NOT_FOUND_PRODUCT.getMessage()));
+
+        return ProductGetInfo.to(product);
 
     }
 

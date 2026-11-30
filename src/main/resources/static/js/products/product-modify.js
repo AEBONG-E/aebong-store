@@ -7,6 +7,9 @@ $(document).ready(function () {
     // 수정 API 는 imageList 가 비어 있으면 400 으로 응답하므로, 조회한 기존 이미지 정보를 그대로 다시 보낸다
     let loadedImageList = [];
 
+    // 삭제된 상품이면 저장을 막는다 (#62)
+    let isDeletedProduct = false;
+
     if (!productId) {
         showError("상품 ID가 없어 수정을 진행할 수 없습니다.");
         return;
@@ -26,11 +29,17 @@ $(document).ready(function () {
                     showError(response.message || "상품 조회 응답이 올바르지 않습니다.");
                     return;
                 }
+                // 삭제된 상품은 수정 API 가 거절하므로 폼을 보여 주지 않고 안내만 한다 (#62)
+                if (response.data.isDeleted === true) {
+                    isDeletedProduct = true;
+                    showError("삭제된 상품은 수정할 수 없습니다.");
+                    return;
+                }
                 renderForm(response.data);
                 $("#form").removeClass("d-none");
             },
             error: function (jqXHR) {
-                // 삭제된 상품이나 없는 상품은 NOT_FOUND_PRODUCT 로 응답하며, 이때는 폼을 보여 주지 않는다
+                // 없는 상품은 NOT_FOUND_PRODUCT 로 응답하며, 이때는 폼을 보여 주지 않는다
                 showError(resolveErrorMessage(jqXHR, "상품 조회 중 오류가 발생했습니다."));
             }
         });
@@ -92,6 +101,11 @@ $(document).ready(function () {
 
     $("#btnForm").click(function (e) {
         e.preventDefault(); // 폼 기본 전송 막기
+
+        if (isDeletedProduct) {
+            showError("삭제된 상품은 수정할 수 없습니다.");
+            return;
+        }
 
         hideError();
 

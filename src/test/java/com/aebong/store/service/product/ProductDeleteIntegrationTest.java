@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.http.HttpStatus;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,13 +26,16 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * 상품 소프트 삭제 통합 테스트 (#39).
- * repository 를 mock 하지 않고 H2(test 프로필) 에 실제로 저장해 삭제 후 조회/수정 제외를 확인한다.
+ * repository 를 mock 하지 않고 H2(test 프로필) 에 실제로 저장해 삭제 후 조회/수정 동작을 확인한다.
+ * #62 이후 관리자 목록/단건 조회는 삭제 상품도 isDeleted=true 로 반환하고, 수정/삭제는 계속 거절한다.
  */
 @ActiveProfiles("test")
 @Transactional
@@ -59,7 +63,7 @@ class ProductDeleteIntegrationTest {
     }
 
     @Test
-    void 상품삭제_후_단건조회는_상품없음_오류() {
+    void 상품삭제_후_단건조회는_삭제여부_true로_반환된다() {
 
         // given
         Long productId = register("DEL0000002", "삭제테스트_상품_2");
@@ -68,13 +72,34 @@ class ProductDeleteIntegrationTest {
         service.deleteProduct(productId);
         flushAndClear();
 
-        // then
-        assertNotFound(() -> service.getProduct(productId));
+        // then (#62: 관리자 조회는 삭제 상품도 반환한다)
+        ProductGetInfo product = service.getProduct(productId);
+        assertThat(product.getProductId()).isEqualTo(productId);
+        assertThat(product.getIsDeleted()).isTrue();
 
     }
 
     @Test
-    void 상품삭제_후_목록조회에서_제외된다() {
+    void 삭제안된_상품_단건조회는_삭제여부_false() {
+
+        // given
+        Long productId = register("DEL0000008", "삭제테스트_상품_8");
+
+        // when
+        ProductGetInfo product = service.getProduct(productId);
+
+        // then
+        assertThat(product.getIsDeleted()).isFalse();
+
+    }
+
+    @Test
+    void 없는상품_단건조회는_상품없음_오류() {
+        assertNotFound(() -> service.getProduct(999_999L));
+    }
+
+    @Test
+    void 상품삭제_후_목록조회에_삭제여부_true로_포함된다() {
 
         // given
         Long deletedId = register("DEL0000003", "삭제테스트_상품_3");
@@ -84,12 +109,11 @@ class ProductDeleteIntegrationTest {
         service.deleteProduct(deletedId);
         flushAndClear();
 
-        // then
-        List<Long> productIds = service.getProducts(PageRequest.of(0, 20)).getContent().stream()
-                .map(ProductGetInfo::getProductId)
-                .toList();
-        assertThat(productIds).doesNotContain(deletedId);
-        assertThat(productIds).contains(aliveId);
+        // then (#62: 관리자 목록은 삭제 상품도 삭제 여부와 함께 보여 준다)
+        Map<Long, Boolean> deletedById = service.getProducts(PageRequest.of(0, 20)).getContent().stream()
+                .collect(Collectors.toMap(ProductGetInfo::getProductId, ProductGetInfo::getIsDeleted, (a, b) -> a));
+        assertThat(deletedById).containsEntry(deletedId, Boolean.TRUE);
+        assertThat(deletedById).containsEntry(aliveId, Boolean.FALSE);
 
     }
 
@@ -146,7 +170,11 @@ class ProductDeleteIntegrationTest {
     private void assertNotFound(Runnable action) {
         assertThatThrownBy(action::run)
                 .isInstanceOf(ProductApplicationException.class)
-                .hasMessage(CustomErrorType.NOT_FOUND_PRODUCT.getMessage());
+                .hasMessage(CustomErrorType.NOT_FOUND_PRODUCT.getMessage())
+                .extracting("errorType")
+                .isEqualTo(CustomErrorType.NOT_FOUND_PRODUCT);
+        // NOT_FOUND_PRODUCT 는 409 CONFLICT 로 응답된다
+        assertThat(CustomErrorType.NOT_FOUND_PRODUCT.getStatus()).isEqualTo(HttpStatus.CONFLICT);
     }
 
     private void flushAndClear() {

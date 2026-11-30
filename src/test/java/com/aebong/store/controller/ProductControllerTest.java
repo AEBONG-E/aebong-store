@@ -375,6 +375,7 @@ class ProductControllerTest {
                                 .contentType(MediaType.APPLICATION_JSON))
                 .andDo(print())
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.isDeleted").value(false))
                 .andDo(document("product-get",
                                 preprocessRequest(prettyPrint()),
                                 preprocessResponse(prettyPrint()),
@@ -415,7 +416,8 @@ class ProductControllerTest {
                                         fieldWithPath("data.imageList[].contentType").type(JsonFieldType.STRING).description("컨텐츠유형"),
                                         fieldWithPath("data.imageList[].width").type(JsonFieldType.NUMBER).description("너비"),
                                         fieldWithPath("data.imageList[].height").type(JsonFieldType.NUMBER).description("높이"),
-                                        fieldWithPath("data.imageList[].fileSize").type(JsonFieldType.NUMBER).description("파일크기")
+                                        fieldWithPath("data.imageList[].fileSize").type(JsonFieldType.NUMBER).description("파일크기"),
+                                        fieldWithPath("data.isDeleted").type(JsonFieldType.BOOLEAN).description("삭제 여부 (삭제된 상품이면 true)")
                                 ),
                                 requestBody(),
                                 responseBody()
@@ -437,6 +439,8 @@ class ProductControllerTest {
                                 .contentType(MediaType.APPLICATION_JSON))
                 .andDo(print())
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.content[0].isDeleted").value(false))
+                .andExpect(jsonPath("$.data.content[1].isDeleted").value(true))
                 .andDo(document("products-get",
                                 preprocessRequest(prettyPrint()),
                                 preprocessResponse(prettyPrint()),
@@ -475,6 +479,7 @@ class ProductControllerTest {
                                         fieldWithPath("data.content[].imageList[].width").type(JsonFieldType.NUMBER).description("너비"),
                                         fieldWithPath("data.content[].imageList[].height").type(JsonFieldType.NUMBER).description("높이"),
                                         fieldWithPath("data.content[].imageList[].fileSize").type(JsonFieldType.NUMBER).description("파일크기"),
+                                        fieldWithPath("data.content[].isDeleted").type(JsonFieldType.BOOLEAN).description("삭제 여부 (삭제된 상품이면 true)"),
                                         fieldWithPath("data.pageable").type(JsonFieldType.OBJECT).description("페이징 객체"),
                                         fieldWithPath("data.pageable.pageNumber").type(JsonFieldType.NUMBER).description("페이지 번호"),
                                         fieldWithPath("data.pageable.pageSize").type(JsonFieldType.NUMBER).description("페이지 크기"),
@@ -927,6 +932,7 @@ class ProductControllerTest {
                 .releaseDatetime(LocalDateTime.now())
                 .priceList(createPriceGetInfo())
                 .imageList(createImageGetInfo())
+                .isDeleted(false)
                 .build();
     }
 
@@ -1002,6 +1008,7 @@ class ProductControllerTest {
                 .releaseDatetime(LocalDateTime.now())
                 .priceList(createPriceGetInfo2())
                 .imageList(createImageGetInfo2())
+                .isDeleted(true)
                 .build();
     }
 
