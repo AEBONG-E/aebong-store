@@ -39,6 +39,18 @@ public class ProductCustomRepositoryImpl implements ProductCustomRepository {
     }
 
     @Override
+    public Optional<ProductEntity> findByProductIdIncludingDeleted(Long productId) {
+
+        JPAQuery<ProductEntity> query = queryFactory
+                .select(productEntity)
+                .from(productEntity)
+                .join(productEntity.productDetail, productDetailEntity).fetchJoin()
+                .where(productEntity.id.eq(productId));
+
+        return Optional.ofNullable(query.fetchOne());
+    }
+
+    @Override
     public Page<ProductGetInfo> findAllProducts(Pageable pageable) {
 
         List<ProductGetInfo> query = queryFactory
@@ -75,14 +87,14 @@ public class ProductCustomRepositoryImpl implements ProductCustomRepository {
                                                         imageEntity.width,
                                                         imageEntity.height,
                                                         imageEntity.fileSize
-                                                )
+                                                ),
+                                                productEntity.isDeleted
 
                 ))
                 .from(productEntity)
                 .join(productDetailEntity).on(productDetailEntity.product.eq(productEntity))
                 .join(priceEntity).on(priceEntity.product.eq(productEntity))
                 .join(imageEntity).on(imageEntity.product.eq(productEntity))
-                .where(productEntity.isDeleted.eq(Boolean.FALSE))
                 .orderBy(productDetailEntity.releaseDatetime.desc())
                 .fetch();
 

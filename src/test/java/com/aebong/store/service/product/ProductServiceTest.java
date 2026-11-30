@@ -145,7 +145,7 @@ class ProductServiceTest {
 
         Long productId = 1L;
 
-        given(productRepository.findByProductId(productId)).willReturn(Optional.empty());
+        given(productRepository.findByProductIdIncludingDeleted(productId)).willReturn(Optional.empty());
 
         // when
         assertThatThrownBy(() -> service.getProduct(productId))
@@ -153,7 +153,7 @@ class ProductServiceTest {
                 .hasMessage(CustomErrorType.NOT_FOUND_PRODUCT.getMessage());
 
         // then
-        then(productRepository).should(times(1)).findByProductId(productId);
+        then(productRepository).should(times(1)).findByProductIdIncludingDeleted(productId);
         assertThat(productId).isNotEqualTo(productGetInfo.getProductId());
 
     }
@@ -166,7 +166,7 @@ class ProductServiceTest {
 
         Long productId = 1L;
 
-        given(productRepository.findByProductId(productId)).willReturn(Optional.empty());
+        given(productRepository.findByProductIdIncludingDeleted(productId)).willReturn(Optional.empty());
 
         // when
         assertThatThrownBy(() -> service.getProduct(productId))
@@ -174,7 +174,7 @@ class ProductServiceTest {
                 .hasMessage(CustomErrorType.NOT_FOUND_PRODUCT.getMessage());
 
         // then
-        then(productRepository).should(times(1)).findByProductId(productId);
+        then(productRepository).should(times(1)).findByProductIdIncludingDeleted(productId);
         assertThat(productId).isNotEqualTo(productGetInfo.getProductId());
 
     }
