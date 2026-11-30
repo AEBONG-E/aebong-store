@@ -1,6 +1,6 @@
-package com.aebong.store.controller.view;
+package com.aebong.store.controller.product.view;
 
-import com.aebong.store.service.product.dto.ProductRegisterRequest;
+import com.aebong.store.controller.product.req.ProductRegisterRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -30,6 +30,12 @@ public class ProductViewController {
     public String getProductInfoByPath(@PathVariable Long productId, Model model) {
         model.addAttribute("productId", productId);
         return "products/product-get";
+    }
+
+    @GetMapping("/modify/{productId}")
+    public String getModifyForm(@PathVariable Long productId, Model model) {
+        model.addAttribute("productId", productId);
+        return "products/product-modify";
     }
 
     @GetMapping("/list")

@@ -32,6 +32,19 @@ public class ProductCustomRepositoryImpl implements ProductCustomRepository {
                 .select(productEntity)
                 .from(productEntity)
                 .join(productEntity.productDetail, productDetailEntity).fetchJoin()
+                .where(productEntity.id.eq(productId),
+                       productEntity.isDeleted.eq(Boolean.FALSE));
+
+        return Optional.ofNullable(query.fetchOne());
+    }
+
+    @Override
+    public Optional<ProductEntity> findByProductIdIncludingDeleted(Long productId) {
+
+        JPAQuery<ProductEntity> query = queryFactory
+                .select(productEntity)
+                .from(productEntity)
+                .join(productEntity.productDetail, productDetailEntity).fetchJoin()
                 .where(productEntity.id.eq(productId));
 
         return Optional.ofNullable(query.fetchOne());
@@ -74,7 +87,8 @@ public class ProductCustomRepositoryImpl implements ProductCustomRepository {
                                                         imageEntity.width,
                                                         imageEntity.height,
                                                         imageEntity.fileSize
-                                                )
+                                                ),
+                                                productEntity.isDeleted
 
                 ))
                 .from(productEntity)

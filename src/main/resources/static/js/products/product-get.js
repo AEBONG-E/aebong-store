@@ -34,18 +34,57 @@ $(document).ready(function () {
                     return;
                 }
                 renderProduct(response.data);
+                $("#productDetail").removeClass("d-none");
+
+                // 삭제된 상품은 내용만 읽기 전용으로 보여 주고 수정/삭제 버튼을 막는다 (#62)
+                if (response.data.isDeleted === true) {
+                    disableModifyButton();
+                    return;
+                }
+                $("#btnDelete").prop("disabled", false);
             },
             error: function (jqXHR) {
-                const fallbackMessage = "상품 조회 중 오류가 발생했습니다.";
-                try {
-                    const errorResponse = JSON.parse(jqXHR.responseText);
-                    showError(errorResponse.message || fallbackMessage);
-                } catch (e) {
-                    showError(fallbackMessage);
-                }
+                // 없는 상품은 NOT_FOUND_PRODUCT 로 응답하며, 이때는 상세 정보와 삭제 버튼을 쓰지 않는다
+                showError(resolveErrorMessage(jqXHR, "상품 조회 중 오류가 발생했습니다."));
             }
         });
     }
+
+    // ------------------- product delete -------------------
+
+    $("#btnDelete").click(function (e) {
+        e.preventDefault();
+
+        if (!confirm("상품을 삭제하시겠습니까?")) {
+            return;
+        }
+
+        hideError();
+        const $btnDelete = $(this).prop("disabled", true);
+
+        $.ajax({
+            type: "DELETE",
+            url: `/api/v1/products/${productId}`,
+            contentType: "application/json; charset=utf-8",
+            success: function (response) {
+                if (response.code !== "SUCCESS") {
+                    showError(response.message || "상품 삭제 응답이 올바르지 않습니다.");
+                    $btnDelete.prop("disabled", false);
+                    return;
+                }
+                alert("상품이 삭제되었습니다!");
+
+                // product list view redirect
+                window.location.href = "/products/list";
+            },
+            error: function (jqXHR) {
+                showError(resolveErrorMessage(jqXHR, "상품 삭제 중 오류가 발생했습니다."));
+                $btnDelete.prop("disabled", false);
+            }
+        });
+    });
+
+    // ------------------- product delete -------------------
 
     function renderProduct(info) {
         setText("#productId", info.productId);
@@ -58,9 +97,27 @@ $(document).ready(function () {
         setText("#releaseDatetime", info.releaseDatetime);
         setText("#basicDescription", info.basicDescription);
         setText("#detailDescription", info.detailDescription);
+        renderStatus(info.isDeleted === true);
 
         renderPriceTable(info.priceList || []);
         renderImageGallery(info.imageList || []);
+    }
+
+    function renderStatus(isDeleted) {
+        const $status = $("#productStatus").empty();
+        if (isDeleted) {
+            $status.append('<span class="badge bg-secondary">삭제됨</span>');
+            return;
+        }
+        $status.text("정상");
+    }
+
+    function disableModifyButton() {
+        $("#btnModify")
+            .addClass("disabled")
+            .attr("aria-disabled", "true")
+            .attr("tabindex", "-1")
+            .removeAttr("href");
     }
 
     function renderPriceTable(priceList) {
@@ -133,7 +190,22 @@ $(document).ready(function () {
         return Number(num).toLocaleString("ko-KR");
     }
 
+    // 서버 응답 { code, message, data } 의 message 를 그대로 보여 준다
+    function resolveErrorMessage(jqXHR, fallbackMessage) {
+        try {
+            const errorResponse = JSON.parse(jqXHR.responseText);
+            return (errorResponse && errorResponse.message) || fallbackMessage;
+        } catch (e) {
+            return fallbackMessage;
+        }
+    }
+
     function showError(message) {
         $("#errorBox").removeClass("d-none").text(message);
+        window.scrollTo(0, 0);
+    }
+
+    function hideError() {
+        $("#errorBox").addClass("d-none").text("");
     }
 });

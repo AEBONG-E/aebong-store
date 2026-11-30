@@ -11,6 +11,9 @@ public interface ProductCustomRepository {
 
     Optional<ProductEntity> findByProductId(Long productId);
 
+    /** 관리자 조회용. 삭제(소프트 삭제)된 상품도 포함한다 (#62) */
+    Optional<ProductEntity> findByProductIdIncludingDeleted(Long productId);
+
     Page<ProductGetInfo> findAllProducts(Pageable pageable);
 
 }
