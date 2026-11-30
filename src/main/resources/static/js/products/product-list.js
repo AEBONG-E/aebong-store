@@ -75,11 +75,14 @@ $(document).ready(function () {
             const price = resolveSalesAmount(product);
             const productId = valueOrDash(product.productId);
             const rowNumber = page * size + index + 1;
+            // 관리자 목록은 삭제 상품도 내려오므로 isDeleted 로 구분해 "삭제됨" 을 표시한다 (#62)
+            const deletedClass = product.isDeleted === true ? " product-deleted" : "";
+            const deletedBadge = product.isDeleted === true ? ' <span class="badge bg-secondary">삭제됨</span>' : "";
             return `
-                <tr class="clickable" data-product-id="${productId}">
+                <tr class="clickable${deletedClass}" data-product-id="${productId}">
                     <td class="text-center">${rowNumber}</td>
                     <td class="product-code">${valueOrDash(product.productCode)}</td>
-                    <td>${valueOrDash(product.productName)}</td>
+                    <td>${valueOrDash(product.productName)}${deletedBadge}</td>
                     <td>${valueOrDash(product.productType)}</td>
                     <td>${valueOrDash(product.manufacturerCountry)}</td>
                     <td>${valueOrDash(product.releaseDatetime)}</td>
