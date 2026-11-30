@@ -63,6 +63,22 @@ class UserServiceTest {
     }
 
     @Test
+    void 사용자등록_실패_mobileNumber가_11자를_초과하는_케이스() {
+
+        // given
+        UserRegisterRequest request = createUserRegisterInfo();
+        request.setMobileNumber("010111112345");
+
+        // when & then
+        assertThatThrownBy(() -> service.registerUser(request))
+                .isInstanceOf(UserApplicationException.class)
+                .extracting("errorType").isEqualTo(CustomErrorType.BAD_REQUEST);
+
+        then(userRepository).should(never()).save(any());
+        then(userDetailRepository).should(never()).save(any());
+    }
+
+    @Test
     void 사용자등록_정상_케이스() {
 
         // given
