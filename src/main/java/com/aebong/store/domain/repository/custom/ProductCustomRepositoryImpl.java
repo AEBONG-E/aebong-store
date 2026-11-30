@@ -11,8 +11,8 @@ import com.querydsl.jpa.impl.JPAQuery;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.support.PageableExecutionUtils;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
@@ -80,10 +80,12 @@ public class ProductCustomRepositoryImpl implements ProductCustomRepository {
                 .from(productEntity)
                 .join(productDetailEntity).on(productDetailEntity.product.eq(productEntity))
                 .where(hasPriceAndImage())
-                .orderBy(productDetailEntity.releaseDatetime.desc())
+                .orderBy(productDetailEntity.releaseDatetime.desc(), productEntity.id.desc())
+                .offset(pageable.getOffset())
+                .limit(pageable.getPageSize())
                 .fetch();
 
-        // 가격/이미지는 상품 기준으로 따로 조회해 객체 목록으로 담는다 (#56)
+        // 가격/이미지를 같은 쿼리에서 join 하면 상품 행이 늘어나 페이지 건수가 틀어지므로 (#58) 페이지 상품 기준으로 따로 조회해 객체로 담는다 (#56)
         List<Long> productIds = products.stream().map(ProductGetInfo::getProductId).toList();
         Map<Long, List<ProductPriceResponse>> pricesByProductId = findPrices(productIds);
         Map<Long, List<ProductImageResponse>> imagesByProductId = findImages(productIds);
@@ -107,7 +109,13 @@ public class ProductCustomRepositoryImpl implements ProductCustomRepository {
                         .build())
                 .toList();
 
-        return new PageImpl<>(content, pageable, content.size());
+        JPAQuery<Long> countQuery = queryFactory
+                .select(productEntity.count())
+                .from(productEntity)
+                .join(productDetailEntity).on(productDetailEntity.product.eq(productEntity))
+                .where(hasPriceAndImage());
+
+        return PageableExecutionUtils.getPage(content, pageable, countQuery::fetchOne);
 
     }
 
