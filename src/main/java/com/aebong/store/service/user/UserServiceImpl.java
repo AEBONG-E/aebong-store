@@ -71,6 +71,11 @@ public class UserServiceImpl implements UserService {
         UserEntity user = userRepository.findByUserAccount(loginRequest.getUserAccount()).orElseThrow(
                 () -> new UserApplicationException(CustomErrorType.NOT_FOUND_USER, CustomErrorType.NOT_FOUND_USER.getMessage()));
 
+        // withdrawn user cannot login (same response as other login failures)
+        if (Boolean.TRUE.equals(user.getIsDeleted())) {
+            throw new UserApplicationException(CustomErrorType.NOT_FOUND_USER, CustomErrorType.NOT_FOUND_USER.getMessage());
+        }
+
         UserDetailEntity userDetail = userDetailRepository.findByUser(user).orElseThrow(
                 () -> new UserApplicationException(CustomErrorType.NOT_FOUND_USER, CustomErrorType.NOT_FOUND_USER.getMessage()));
 
