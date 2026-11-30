@@ -24,6 +24,8 @@ import java.util.Objects;
 @Service
 public class UserServiceImpl implements UserService {
 
+    private static final int MOBILE_NUMBER_MAX_LENGTH = 11;
+
     private final UserRepository userRepository;
     private final UserDetailRepository userDetailRepository;
 
@@ -34,6 +36,13 @@ public class UserServiceImpl implements UserService {
 
         if (Objects.isNull(registerRequest)) {
             throw new UserApplicationException(CustomErrorType.INTERNAL_SERVER_ERROR, "registerInfo must not be null");
+        }
+
+        // mobile_number column length is 11
+        if (Objects.nonNull(registerRequest.getMobileNumber())
+                && registerRequest.getMobileNumber().length() > MOBILE_NUMBER_MAX_LENGTH) {
+            throw new UserApplicationException(CustomErrorType.BAD_REQUEST,
+                    String.format("mobileNumber must be %d characters or less", MOBILE_NUMBER_MAX_LENGTH));
         }
 
         // check if user exists
@@ -70,6 +79,11 @@ public class UserServiceImpl implements UserService {
         // find user entity, userDetail entity
         UserEntity user = userRepository.findByUserAccount(loginRequest.getUserAccount()).orElseThrow(
                 () -> new UserApplicationException(CustomErrorType.NOT_FOUND_USER, CustomErrorType.NOT_FOUND_USER.getMessage()));
+
+        // withdrawn user cannot login (same response as other login failures)
+        if (Boolean.TRUE.equals(user.getIsDeleted())) {
+            throw new UserApplicationException(CustomErrorType.NOT_FOUND_USER, CustomErrorType.NOT_FOUND_USER.getMessage());
+        }
 
         UserDetailEntity userDetail = userDetailRepository.findByUser(user).orElseThrow(
                 () -> new UserApplicationException(CustomErrorType.NOT_FOUND_USER, CustomErrorType.NOT_FOUND_USER.getMessage()));

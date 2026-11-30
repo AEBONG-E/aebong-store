@@ -63,6 +63,22 @@ class UserServiceTest {
     }
 
     @Test
+    void 사용자등록_실패_mobileNumber가_11자를_초과하는_케이스() {
+
+        // given
+        UserRegisterRequest request = createUserRegisterInfo();
+        request.setMobileNumber("010111112345");
+
+        // when & then
+        assertThatThrownBy(() -> service.registerUser(request))
+                .isInstanceOf(UserApplicationException.class)
+                .extracting("errorType").isEqualTo(CustomErrorType.BAD_REQUEST);
+
+        then(userRepository).should(never()).save(any());
+        then(userDetailRepository).should(never()).save(any());
+    }
+
+    @Test
     void 사용자등록_정상_케이스() {
 
         // given
@@ -155,6 +171,31 @@ class UserServiceTest {
         then(userDetailRepository).should(times(1)).findByUser(user);
 
         assertThat(userLoginInfo.getUserPassword()).isNotEqualTo(user.getUserPassword());
+    }
+
+    @Test
+    void 로그인_실패_탈퇴한_사용자_케이스() {
+
+        // given
+        UserRegisterRequest request = createUserRegisterInfo();
+        UserRegisterInfo registerInfo = UserRegisterInfo.to(request);
+        UserEntity user = registerInfo.toUserEntity();
+        UserDetailEntity userDetail = registerInfo.toUserDetailEntity(user);
+        userDetail.delete();
+        user.delete();
+
+        UserLoginRequest userLoginInfo = createUserLoginInfo();
+
+        given(userRepository.findByUserAccount(userLoginInfo.getUserAccount())).willReturn(Optional.of(user));
+        given(userDetailRepository.findByUser(user)).willReturn(Optional.of(userDetail));
+
+        // when & then (same exception as password mismatch)
+        assertThatThrownBy(() -> service.loginUser(userLoginInfo))
+                .isInstanceOf(UserApplicationException.class)
+                .hasMessage(CustomErrorType.NOT_FOUND_USER.getMessage())
+                .extracting("errorType").isEqualTo(CustomErrorType.NOT_FOUND_USER);
+
+        then(userRepository).should(times(1)).findByUserAccount(userLoginInfo.getUserAccount());
     }
 
     @Test
